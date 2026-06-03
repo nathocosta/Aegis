@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Painel avançado de detecção de anomalias e fraudes em transações financeiras usando Machine Learning.">
+    <title>Aegis - Painel de Detecção de Fraude em Transações</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- CSS stylesheet -->
+    <link rel="stylesheet" href="/static/styles.css" id="theme-style">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h2>AEGIS</h2>
+            </div>
+            
+            <nav class="nav-links">
+                <a href="#" class="nav-link active" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Painel Geral</span>
+                </a>
+                <a href="#" class="nav-link" data-tab="simulator">
+                    <i class="fa-solid fa-gamepad"></i>
+                    <span>Simulador Manual</span>
+                </a>
+                <a href="#" class="nav-link" data-tab="config">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Configurar Modelo</span>
+                </a>
+                <a href="#" class="nav-link" data-tab="guide">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>Como Funciona</span>
+                </a>
+            </nav>
+
+            
+            <div class="sidebar-footer">
+                <div class="system-status">
+                    <span class="status-indicator online"></span>
+                    <div class="status-text">
+                        <p>Status do Servidor</p>
+                        <span>ATIVO</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <div class="header-title">
+                    <h1>Detecção de Fraude e Outliers</h1>
+                    <p>Vigilância de transações financeiras em tempo real com inteligência artificial</p>
+                </div>
+                <div class="header-actions">
+                    <div class="model-badge">
+                        <span class="badge-label">Modelo:</span>
+                        <span id="active-model-name" class="badge-value">Isolation Forest</span>
+                    </div>
+                    <div class="model-badge" id="contamination-badge">
+                        <span class="badge-label">Contaminação:</span>
+                        <span id="active-contamination-rate" class="badge-value">0.17%</span>
+                    </div>
+                    <div class="model-badge" id="sampling-badge" style="display: none;">
+                        <span class="badge-label">Amostragem:</span>
+                        <span id="active-sampling-method" class="badge-value">Nenhuma</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Tab -->
+            <section id="dashboard-tab" class="tab-pane active">
+                <!-- KPI Section -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon scanned">
+                            <i class="fa-solid fa-expand"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <span class="kpi-title">Transações Analisadas</span>
+                            <h3 id="kpi-scanned">0</h3>
+                            <span class="kpi-trend neutral"><i class="fa-solid fa-arrow-right"></i> Fluxo Ativo</span>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-icon normal">
+                            <i class="fa-solid fa-check-double"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <span class="kpi-title">Aprovadas (Normais)</span>
+                            <h3 id="kpi-normal" class="success-text">0</h3>
+                            <span id="kpi-normal-pct" class="kpi-trend-pct">0.0% Aprovadas</span>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-icon anomaly">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <span class="kpi-title">Bloqueadas (Fraudes)</span>
+                            <h3 id="kpi-anomalies" class="danger-text">0</h3>
+                            <span id="kpi-anomalies-pct" class="kpi-trend-pct">0.0% Bloqueadas</span>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-icon accuracy">
+                            <i class="fa-solid fa-bullseye"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <span class="kpi-title">F1-Score do Modelo</span>
+                            <h3 id="kpi-f1">0.00%</h3>
+                            <span id="kpi-auprc" class="kpi-subtext">AUPRC: 0.00%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Two-Column Layout -->
+                <div class="dashboard-grid">
+                    <!-- Left: Live Transactions Log -->
+                    <div class="grid-card live-transactions-container">
+                        <div class="card-header">
+                            <div class="card-header-left">
+                                <i class="fa-solid fa-circle-nodes pulse-icon"></i>
+                                <h3>Fluxo de Transações em Tempo Real</h3>
+                            </div>
+                            <div class="card-header-actions">
+                                <label class="switch-container">
+                                    <span>Simulação Ativa</span>
+                                    <input type="checkbox" id="stream-toggle" checked>
+                                    <span class="switch-slider"></span>
+                                </label>
+                                <button id="clear-stream" class="btn btn-sm btn-outline">
+                                    <i class="fa-solid fa-trash-can"></i> Limpar
+                                </button>
+                            </div>
+                        </div>
+                        <div class="live-stream-ledger" id="stream-ledger">
+                            <!-- Transactions will be inserted here dynamically -->
+                            <div class="empty-state">
+                                <i class="fa-solid fa-spinner fa-spin"></i>
+                                <p>Aguardando transações de entrada...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Model Evaluation & Live Charts -->
+                    <div class="grid-card-stack">
+                        <!-- Chart 1: Anomaly Distribution -->
+                        <div class="grid-card">
+                            <div class="card-header">
+                                <h3>Escore de Suspeita em Tempo Real</h3>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="score-distribution-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Chart 2: Model Performance Matrix -->
+                        <div class="grid-card">
+                            <div class="card-header">
+                                <h3>Matriz de Confusão (Base de Teste - Holdout)</h3>
+                            </div>
+                            <div class="matrix-container">
+                                <div class="matrix-grid">
+                                    <div class="matrix-cell label-corner"></div>
+                                    <div class="matrix-cell header-cell">Predito Normal</div>
+                                    <div class="matrix-cell header-cell danger">Predito Fraude</div>
+                                    
+                                    <div class="matrix-cell header-cell y-header">Real Normal</div>
+                                    <div class="matrix-cell data-cell tn-cell" id="matrix-tn">0</div>
+                                    <div class="matrix-cell data-cell fp-cell" id="matrix-fp">0</div>
+                                    
+                                    <div class="matrix-cell header-cell y-header danger">Real Fraude</div>
+                                    <div class="matrix-cell data-cell fn-cell" id="matrix-fn">0</div>
+                                    <div class="matrix-cell data-cell tp-cell" id="matrix-tp">0</div>
+                                </div>
+                                <div class="matrix-summary">
+                                    <div class="metric-row">
+                                        <span>Precisão:</span>
+                                        <strong id="summary-precision">0.0%</strong>
+                                    </div>
+                                    <div class="metric-row">
+                                        <span>Recall (Sensibilidade):</span>
+                                        <strong id="summary-recall">0.0%</strong>
+                                    </div>
+                                    <div class="metric-row">
+                                        <span>Taxa Falso Positivo:</span>
+                                        <strong id="summary-fpr">0.0%</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Simulator Tab -->
+            <section id="simulator-tab" class="tab-pane">
+                <div class="dashboard-grid single-col">
+                    <div class="grid-card">
+                        <div class="card-header">
+                            <h3>Testar Variáveis de Transação Customizada</h3>
+                        </div>
+                        <p class="card-subtitle">Ajuste manualmente os valores das variáveis V (V1 a V28 representam dimensões de PCA e estão centradas em 0) para analisar a probabilidade de fraude calculada pelo modelo.</p>
+                        
+                        <div class="simulator-layout">
+                            <div class="form-side">
+                                <form id="manual-prediction-form">
+                                    <div class="form-quick-fills">
+                                        <button type="button" id="fill-normal" class="btn btn-outline btn-sm">
+                                            <i class="fa-solid fa-check"></i> Preencher como Normal Comum
+                                        </button>
+                                        <button type="button" id="fill-fraud" class="btn btn-outline btn-sm btn-outline-danger">
+                                            <i class="fa-solid fa-triangle-exclamation"></i> Preencher como Suspeito (Fraude)
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label for="input-amount">Valor da Transação (R$)</label>
+                                            <input type="number" step="0.01" id="input-amount" value="125.50" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="input-time">Tempo desde o Início (Segundos)</label>
+                                            <input type="number" step="1" id="input-time" value="3600" required>
+                                        </div>
+                                    </div>
+
+                                    <h4>Variáveis PCA Críticas (V1 a V28)</h4>
+                                    <div class="pca-slider-grid">
+                                        <div class="form-group">
+                                            <label for="slider-v3">V3 (Proporção Valor/Tempo)</label>
+                                            <input type="range" min="-10" max="10" step="0.1" id="slider-v3" value="0.0">
+                                            <span class="slider-value" id="val-v3">0.0</span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="slider-v4">V4 (Frequência/Velocidade)</label>
+                                            <input type="range" min="-10" max="10" step="0.1" id="slider-v4" value="0.0">
+                                            <span class="slider-value" id="val-v4">0.0</span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="slider-v10">V10 (Consistência do Usuário)</label>
+                                            <input type="range" min="-10" max="10" step="0.1" id="slider-v10" value="0.0">
+                                            <span class="slider-value" id="val-v10">0.0</span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="slider-v12">V12 (Score de Risco do Lojista)</label>
+                                            <input type="range" min="-10" max="10" step="0.1" id="slider-v12" value="0.0">
+                                            <span class="slider-value" id="val-v12">0.0</span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="slider-v14">V14 (Variável Reputação do Aparelho)</label>
+                                            <input type="range" min="-10" max="10" step="0.1" id="slider-v14" value="0.0">
+                                            <span class="slider-value" id="val-v14">0.0</span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="slider-v17">V17 (Desvio Geográfico)</label>
+                                            <input type="range" min="-10" max="10" step="0.1" id="slider-v17" value="0.0">
+                                            <span class="slider-value" id="val-v17">0.0</span>
+                                        </div>
+                                    </div>
+                                    <p class="slider-info-text">Nota: As demais variáveis (V1-V28) não exibidas neste formulário serão configuradas como 0.0 para simplificação.</p>
+
+                                    <button type="submit" class="btn btn-primary btn-block">
+                                        <i class="fa-solid fa-magnifying-glass"></i> Analisar Transação
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="result-side">
+                                <div class="result-card" id="prediction-result-card">
+                                    <div class="result-icon-container">
+                                        <i class="fa-solid fa-microchip" id="result-icon"></i>
+                                    </div>
+                                    <h3 id="result-heading">Aguardando Análise</h3>
+                                    <p id="result-description">Preencha as variáveis da transação no formulário à esquerda e clique em Analisar Transação.</p>
+                                    
+                                    <div class="result-stats" style="display: none;">
+                                        <div class="stat-item">
+                                            <span>Classificação</span>
+                                            <strong id="result-flag">-</strong>
+                                        </div>
+                                        <div class="stat-item">
+                                            <span>Escore de Risco / Probabilidade</span>
+                                            <strong id="result-score">-</strong>
+                                        </div>
+                                        <div class="stat-item">
+                                            <span>Tempo de Resposta</span>
+                                            <strong id="result-latency">-</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Configuration Tab -->
+            <section id="config-tab" class="tab-pane">
+                <div class="dashboard-grid single-col">
+                    <div class="grid-card">
+                        <div class="card-header">
+                            <h3>Configuração do Modelo e Hiperparâmetros</h3>
+                        </div>
+                        <p class="card-subtitle">Altere o algoritmo de aprendizado de máquina, taxa de contaminação e o método de amostragem dos dados. O botão de retreino inicia o fit em tempo de execução nos dados de treino.</p>
+                        
+                        <div class="config-layout">
+                            <form id="retrain-form" class="config-form">
+                                <div class="form-group">
+                                    <label for="select-model-type">Algoritmo de Aprendizado</label>
+                                    <select id="select-model-type" class="form-control">
+                                        <optgroup label="Não-Supervisionados (Detecção de Outliers)">
+                                            <option value="isolation_forest" selected>Isolation Forest (Baseado em Isolamento em Árvores)</option>
+                                            <option value="local_outlier_factor">Local Outlier Factor (LOF - Baseado em Densidade Local)</option>
+                                        </optgroup>
+                                        <optgroup label="Supervisionados (Modelos de Classificação)">
+                                            <option value="logistic_regression">Regressão Logística (Baseline Linear)</option>
+                                            <option value="random_forest">Random Forest Classifier (Ensemble de Árvores)</option>
+                                            <option value="xgboost">XGBoost Classifier (Gradient Boosting Extremo)</option>
+                                        </optgroup>
+                                    </select>
+                                    <span class="help-block">Os algoritmos não-supervisionados buscam anomalias isolando observações atípicas. Os supervisionados aprendem diretamente os padrões rotulados das fraudes históricas (Modelos Supervisionados).</span>
+
+                                </div>
+
+                                <div class="form-group" id="sampling-form-group" style="display: none;">
+                                    <label for="select-sampling-method">Técnica de Balanceamento de Amostras</label>
+                                    <select id="select-sampling-method" class="form-control">
+                                        <option value="none" selected>Nenhum (Dados originais altamente desbalanceados)</option>
+                                        <option value="smote">SMOTE (Oversampling sintético da classe de Fraudes)</option>
+                                        <option value="undersampling">Undersampling (Subamostragem de transações Normais)</option>
+                                    </select>
+                                    <span class="help-block">O SMOTE gera dados de fraude artificiais ligando pontos existentes. O Undersampling equilibra a base descartando transações normais até igualar à quantidade de fraudes.</span>
+                                </div>
+                                
+                                <div class="form-group" id="contamination-form-group">
+                                    <label for="input-contamination">Taxa de Contaminação Limite: <strong id="contamination-display">0.0017</strong></label>
+                                    <input type="range" min="0.0005" max="0.05" step="0.0005" id="input-contamination" value="0.0017">
+                                    <span class="help-block">Usado nos algoritmos não-supervisionados para definir a porcentagem esperada de fraudes no conjunto de treino.</span>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-warning" id="btn-retrain">
+                                    <i class="fa-solid fa-arrows-rotate"></i> Retreinar Modelo de Machine Learning
+                                </button>
+                            </form>
+                            
+                            <div class="info-side">
+                                <div class="info-card glass-accent">
+                                    <h3>Guia de Avaliação do Modelo</h3>
+                                    <p>Como as transações financeiras são severamente desbalanceadas (menos de 0,2% são fraudes), a **Acurácia** comum é enganosa. Avaliamos a performance com base em:</p>
+                                    <ul>
+                                        <li><strong>Precisão:</strong> Das transações marcadas como fraude, quantas eram de fato? (Mede o impacto de bloquear falsamente clientes inocentes).</li>
+                                        <li><strong>Recall (Sensibilidade):</strong> De todas as fraudes ocorridas, quantas o modelo detectou? (Mede a proteção contra perdas financeiras).</li>
+                                        <li><strong>F1-Score:</strong> Média harmônica entre Precisão e Recall.</li>
+                                        <li><strong>AUPRC:</strong> Área sob a curva Precision-Recall. Ideal para classificar sob desbalanceamento (quanto mais próximo de 1.0, melhor).</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Guide Tab -->
+            <section id="guide-tab" class="tab-pane">
+                <div class="dashboard-grid single-col">
+                    <div class="grid-card">
+                        <div class="card-header">
+                            <div class="card-header-left">
+                                <i class="fa-solid fa-graduation-cap pulse-icon"></i>
+                                <h3>Guia de Funcionamento da Inteligência Artificial</h3>
+                            </div>
+                        </div>
+                        
+                        <div class="guide-content" style="display: flex; flex-direction: column; gap: 2rem; line-height: 1.6;">
+                            <div class="guide-section">
+                                <h4 style="color: var(--primary); font-size: 1.15rem; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fa-solid fa-database"></i> 1. Origem dos Dados (PCA - Componentes Principais)
+                                </h4>
+                                <p>Este sistema analisa transações financeiras utilizando dados reais baseados no clássico conjunto de dados <em>Credit Card Fraud Detection</em>. Para proteger a privacidade dos usuários, os dados originais (dados geográficos, tipos de estabelecimentos, dados do cartão, etc.) foram anonimizados usando uma técnica matemática chamada <strong>PCA (Análise de Componentes Principais)</strong>.</p>
+                                <p style="margin-top: 0.5rem;">Isso gerou 28 variáveis numéricas (<strong>V1 a V28</strong>) que resumem o comportamento de cada compra de forma segura, sem expor dados pessoais ou bancários reais.</p>
+                            </div>
+
+                            <div class="guide-section" style="border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+                                <h4 style="color: var(--primary); font-size: 1.15rem; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fa-solid fa-brain"></i> 2. Abordagem de Detecção Supervisionada vs. Não-Supervisionada
+                                </h4>
+                                <p>O Aegis é altamente versátil e permite alternar entre duas filosofias fundamentais de Machine Learning:</p>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1rem;">
+                                    <div style="background-color: rgba(255, 255, 255, 0.015); border: 1px solid var(--border-color); padding: 1.25rem; border-radius: var(--radius-md);">
+                                        <h5 style="color: var(--warning); margin-bottom: 0.5rem; font-weight: 700;">Não-Supervisionada (Outliers)</h5>
+                                        <p style="font-size: 0.85rem; color: var(--text-secondary);">Foca na modelagem apenas do que é <strong>comportamento de compra comum (normal)</strong>. Não precisa que transações de fraude históricas estejam rotuladas. Qualquer compra que destoe muito do comportamento normal é isolada e considerada anômala.</p>
+                                        <ul style="font-size: 0.8rem; margin-top: 0.5rem; padding-left: 1.2rem; color: var(--text-secondary);">
+                                            <li><strong>Isolation Forest:</strong> Isola pontos anômalos dividindo os dados aleatoriamente em árvores. Como as fraudes são raras e distantes, elas são isoladas com poucas divisões.</li>
+                                            <li><strong>Local Outlier Factor (LOF):</strong> Mede o desvio da densidade de uma transação frente a seus vizinhos. Se a densidade for baixa, ela é considerada um outlier.</li>
+                                        </ul>
+                                    </div>
+                                    <div style="background-color: rgba(255, 255, 255, 0.015); border: 1px solid var(--border-color); padding: 1.25rem; border-radius: var(--radius-md);">
+                                        <h5 style="color: var(--warning); margin-bottom: 0.5rem; font-weight: 700;">Supervisionada (Classificação)</h5>
+                                        <p style="font-size: 0.85rem; color: var(--text-secondary);">Aprende diretamente a separar as compras normais das compras de fraude usando o <strong>rótulo histórico (Class)</strong> no treino. É excelente para capturar comportamentos repetitivos.</p>
+                                        <ul style="font-size: 0.8rem; margin-top: 0.5rem; padding-left: 1.2rem; color: var(--text-secondary);">
+                                            <li><strong>Regressão Logística:</strong> Encontra uma linha reta matemática que divide as transações normais de fraudes com base em probabilidade.</li>
+                                            <li><strong>Random Forest:</strong> Cria várias árvores de decisão e faz uma votação majoritária para dar o veredito final.</li>
+                                            <li><strong>XGBoost:</strong> Treina modelos sequencialmente de forma que cada árvore nova corrija os erros cometidos pelas anteriores.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="guide-section" style="border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+                                <h4 style="color: var(--primary); font-size: 1.15rem; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fa-solid fa-scale-balanced"></i> 3. Balanceamento de Amostras (SMOTE & Undersampling)
+                                </h4>
+                                <p>Como a taxa de fraudes é de apenas 0,17%, os modelos supervisionados podem ficar com "preguiça" e classificar todas as transações como normais. Para resolver isso, incorporamos duas lógicas clássicas de balanceamento:</p>
+                                <ul style="padding-left: 1.2rem; color: var(--text-secondary);">
+                                    <li style="margin-top: 0.5rem;"><strong style="color: var(--text-primary);">SMOTE (Synthetic Minority Over-sampling Technique):</strong> Identifica transações de fraudes no espaço multidimensional dos dados de treino e cria transações de fraude sintéticas intermediárias ligando os pontos. Isso enriquece os dados sem simplesmente duplicar registros.</li>
+                                    <li style="margin-top: 0.5rem;"><strong style="color: var(--text-primary);">Undersampling (Subamostragem):</strong> Descarta transações normais de forma aleatória até igualar exatamente à quantidade de fraudes. Isso cria um dataset menor e perfeitamente equilibrado de treino (50% normais / 50% fraudes).</li>
+                                </ul>
+                            </div>
+
+                            <div class="guide-section" style="border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+                                <h4 style="color: var(--primary); font-size: 1.15rem; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fa-solid fa-chart-pie"></i> 4. Métricas de Avaliação
+                                </h4>
+                                <p>O sistema exibe métricas clássicas obtidas a partir de um conjunto de dados separado para teste (base Holdout):</p>
+                                <ul style="padding-left: 1.2rem; color: var(--text-secondary);">
+                                    <li style="margin-top: 0.5rem;"><strong style="color: var(--text-primary);">Precisão:</strong> Das transações marcadas como fraude, quantas eram de fato? (Mede o impacto de bloquear falsamente clientes inocentes).</li>
+                                    <li style="margin-top: 0.5rem;"><strong style="color: var(--text-primary);">Recall (Sensibilidade):</strong> De todas as fraudes ocorridas, quantas o modelo detectou? (Mede a proteção contra perdas financeiras).</li>
+                                    <li style="margin-top: 0.5rem;"><strong style="color: var(--text-primary);">F1-Score:</strong> Média harmônica entre Precisão e Recall.</li>
+                                    <li style="margin-top: 0.5rem;"><strong style="color: var(--text-primary);">AUPRC:</strong> Área sob a curva Precision-Recall. Ideal para classificar sob desbalanceamento severo (variando de 0 a 1).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+    </div>
+
+    <!-- Retrain Processing Modal overlay -->
+    <div id="retrain-loading-modal" class="modal-overlay">
+        <div class="modal-card">
+            <i class="fa-solid fa-arrows-spin fa-spin loader-icon"></i>
+            <h3>Treinando Modelo de Machine Learning</h3>
+            <p>Processando transações, aplicando reamostragem de dados e computando as matrizes de confusão da base de teste. Isso pode levar de 5 a 15 segundos...</p>
+        </div>
+    </div>
+
+    <!-- Main Javascript -->
+    <script src="/static/app.js"></script>
+</body>
+</html>

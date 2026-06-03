@@ -1,0 +1,30 @@
+# Virtual environment
+.venv/
+venv/
+ENV/
+env/
+
+# Python caching and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# Local data (heavy files)
+data/creditcard.csv
+
+# Serialized models and joblib files
+models/detector.joblib
+models/test_detector_fraude.joblib
+models/*.joblib
+
+# IDE config files
+.vscode/
+.idea/
+.project
+.pydevproject
+
+# System files
+.DS_Store
+Thumbs.db
